@@ -1,0 +1,235 @@
+{
+  "virtualMachines": [
+    {
+      "id": "vm-prod-web-001",
+      "name": "prod-web-server-01",
+      "resourceGroup": "production-rg",
+      "location": "East US",
+      "size": "D2s_v3",
+      "status": "Running",
+      "os": "Ubuntu 20.04 LTS",
+      "ipAddress": "10.0.1.4",
+      "tags": {
+        "environment": "production",
+        "role": "web-server",
+        "team": "platform",
+        "cost-center": "engineering"
+      },
+      "metrics": {
+        "cpuUsage": 45,
+        "memoryUsage": 62,
+        "diskUsage": 38,
+        "networkIn": 1250000,
+        "networkOut": 890000
+      }
+    },
+    {
+      "id": "vm-prod-api-002",
+      "name": "prod-api-server-01",
+      "resourceGroup": "production-rg",
+      "location": "East US",
+      "size": "D4s_v3",
+      "status": "Running",
+      "os": "Ubuntu 20.04 LTS",
+      "ipAddress": "10.0.1.5",
+      "tags": {
+        "environment": "production",
+        "role": "api-server",
+        "team": "backend",
+        "cost-center": "engineering"
+      },
+      "metrics": {
+        "cpuUsage": 78,
+        "memoryUsage": 85,
+        "diskUsage": 45,
+        "networkIn": 2100000,
+        "networkOut": 1950000
+      }
+    },
+    {
+      "id": "vm-staging-db-003",
+      "name": "staging-database-01",
+      "resourceGroup": "staging-rg",
+      "location": "East US 2",
+      "size": "D8s_v3",
+      "status": "Running",
+      "os": "Ubuntu 20.04 LTS",
+      "ipAddress": "10.1.2.8",
+      "tags": {
+        "environment": "staging",
+        "role": "database",
+        "team": "data",
+        "cost-center": "engineering"
+      },
+      "metrics": {
+        "cpuUsage": 32,
+        "memoryUsage": 58,
+        "diskUsage": 67,
+        "networkIn": 450000,
+        "networkOut": 320000
+      }
+    },
+    {
+      "id": "vm-dev-app-004",
+      "name": "dev-app-server-01",
+      "resourceGroup": "development-rg",
+      "location": "West US",
+      "size": "D2s_v3",
+      "status": "Stopped",
+      "os": "Windows Server 2019",
+      "ipAddress": "10.2.1.12",
+      "tags": {
+        "environment": "development",
+        "role": "app-server",
+        "team": "frontend",
+        "cost-center": "engineering"
+      },
+      "metrics": {
+        "cpuUsage": 0,
+        "memoryUsage": 0,
+        "diskUsage": 0,
+        "networkIn": 0,
+        "networkOut": 0
+      }
+    }
+  ],
+  "aksClusters": [
+    {
+      "id": "aks-prod-001",
+      "name": "production-k8s-cluster",
+      "resourceGroup": "production-rg",
+      "location": "East US",
+      "kubernetesVersion": "1.26.6",
+      "nodeCount": 3,
+      "nodePool": "default",
+      "vmSize": "Standard_D4s_v3",
+      "status": "Succeeded",
+      "tags": {
+        "environment": "production",
+        "team": "platform",
+        "cost-center": "engineering"
+      },
+      "nodes": [
+        {
+          "name": "aks-default-12345678-vmss000000",
+          "status": "Ready",
+          "kubernetesVersion": "1.26.6",
+          "osImage": "Ubuntu 20.04.6 LTS"
+        },
+        {
+          "name": "aks-default-12345678-vmss000001",
+          "status": "Ready",
+          "kubernetesVersion": "1.26.6",
+          "osImage": "Ubuntu 20.04.6 LTS"
+        },
+        {
+          "name": "aks-default-12345678-vmss000002",
+          "status": "Ready",
+          "kubernetesVersion": "1.26.6",
+          "osImage": "Ubuntu 20.04.6 LTS"
+        }
+      ]
+    },
+    {
+      "id": "aks-staging-002",
+      "name": "staging-k8s-cluster",
+      "resourceGroup": "staging-rg",
+      "location": "East US 2",
+      "kubernetesVersion": "1.25.11",
+      "nodeCount": 2,
+      "nodePool": "default",
+      "vmSize": "Standard_D2s_v3",
+      "status": "Succeeded",
+      "tags": {
+        "environment": "staging",
+        "team": "platform",
+        "cost-center": "engineering"
+      },
+      "nodes": [
+        {
+          "name": "aks-staging-87654321-vmss000000",
+          "status": "Ready",
+          "kubernetesVersion": "1.25.11",
+          "osImage": "Ubuntu 20.04.6 LTS"
+        },
+        {
+          "name": "aks-staging-87654321-vmss000001",
+          "status": "Ready",
+          "kubernetesVersion": "1.25.11",
+          "osImage": "Ubuntu 20.04.6 LTS"
+        }
+      ]
+    }
+  ],
+  "storageAccounts": [
+    {
+      "id": "sa-prod-001",
+      "name": "productionstorage001",
+      "resourceGroup": "production-rg",
+      "location": "East US",
+      "sku": "Standard_LRS",
+      "kind": "StorageV2",
+      "status": "Available",
+      "tags": {
+        "environment": "production",
+        "team": "platform"
+      }
+    },
+    {
+      "id": "sa-staging-002",
+      "name": "stagingstorage002",
+      "resourceGroup": "staging-rg",
+      "location": "East US 2",
+      "sku": "Standard_GRS",
+      "kind": "StorageV2",
+      "status": "Available",
+      "tags": {
+        "environment": "staging",
+        "team": "platform"
+      }
+    }
+  ],
+  "networkInterfaces": [
+    {
+      "id": "nic-prod-web-001",
+      "name": "prod-web-server-01-nic",
+      "resourceGroup": "production-rg",
+      "location": "East US",
+      "ipAddress": "10.0.1.4",
+      "subnet": "production-subnet",
+      "networkSecurityGroup": "production-nsg"
+    }
+  ],
+  "resourceGroups": [
+    {
+      "id": "rg-production",
+      "name": "production-rg",
+      "location": "East US",
+      "tags": {
+        "environment": "production",
+        "team": "platform",
+        "cost-center": "engineering"
+      }
+    },
+    {
+      "id": "rg-staging",
+      "name": "staging-rg",
+      "location": "East US 2",
+      "tags": {
+        "environment": "staging",
+        "team": "platform",
+        "cost-center": "engineering"
+      }
+    },
+    {
+      "id": "rg-development",
+      "name": "development-rg",
+      "location": "West US",
+      "tags": {
+        "environment": "development",
+        "team": "platform",
+        "cost-center": "engineering"
+      }
+    }
+  ]
+}

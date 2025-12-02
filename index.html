@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpsPilot - AI-Powered DevOps Automation Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/typed.js/2.0.12/typed.min.js"></script>
+    <script src="https://unpkg.com/splitting@1.0.6/dist/splitting.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/splitting@1.0.6/dist/splitting.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-bg: #0f172a;
+            --secondary-bg: #18181b;
+            --accent-primary: #3b82f6;
+            --accent-secondary: #8b5cf6;
+            --accent-gradient: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            --text-primary: #ffffff;
+            --text-secondary: #94a3b8;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--primary-bg);
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+        
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .gradient-text {
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .glass-panel {
+            background: rgba(24, 24, 27, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(59, 130, 246, 0.1);
+        }
+        
+        .chat-panel {
+            background: rgba(24, 24, 27, 0.95);
+            backdrop-filter: blur(16px);
+            border-left: 1px solid rgba(59, 130, 246, 0.2);
+        }
+        
+        .workspace-tab {
+            transition: all 0.3s ease;
+            border-bottom: 2px solid transparent;
+        }
+        
+        .workspace-tab.active {
+            border-bottom-color: var(--accent-primary);
+            background: rgba(59, 130, 246, 0.1);
+        }
+        
+        .workspace-tab:hover {
+            background: rgba(59, 130, 246, 0.05);
+        }
+        
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        .status-indicator.active {
+            background: var(--success);
+            box-shadow: 0 0 10px var(--success);
+        }
+        
+        .status-indicator.processing {
+            background: var(--warning);
+            box-shadow: 0 0 10px var(--warning);
+        }
+        
+        .status-indicator.error {
+            background: var(--error);
+            box-shadow: 0 0 10px var(--error);
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .particle-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.1;
+        }
+        
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent-primary);
+            animation: typing 1.4s infinite ease-in-out;
+        }
+        
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0); opacity: 0.5; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+        
+        .command-suggestion {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            transition: all 0.2s ease;
+        }
+        
+        .command-suggestion:hover {
+            background: rgba(59, 130, 246, 0.2);
+            border-color: rgba(59, 130, 246, 0.5);
+        }
+        
+        .execution-step {
+            border-left: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .execution-step.completed {
+            border-left-color: var(--success);
+            background: rgba(16, 185, 129, 0.05);
+        }
+        
+        .execution-step.in-progress {
+            border-left-color: var(--warning);
+            background: rgba(245, 158, 11, 0.05);
+        }
+        
+        .execution-step.pending {
+            border-left-color: var(--text-secondary);
+            background: rgba(148, 163, 184, 0.05);
+        }
+        
+        .browser-mockup {
+            background: #1e1e1e;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        .browser-chrome {
+            background: #2d2d2d;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .browser-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        
+        .browser-dot.close { background: #ff5f57; }
+        .browser-dot.minimize { background: #ffbd2e; }
+        .browser-dot.maximize { background: #28ca42; }
+        
+        .browser-address {
+            background: #1e1e1e;
+            border: 1px solid #3e3e3e;
+            border-radius: 4px;
+            padding: 4px 8px;
+            color: #ffffff;
+            font-size: 12px;
+            flex: 1;
+            margin: 0 12px;
+        }
+        
+        .terminal-output {
+            background: #0c0c0c;
+            color: #00ff00;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            line-height: 1.4;
+            padding: 16px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .terminal-prompt {
+            color: #ffffff;
+        }
+        
+        .terminal-command {
+            color: #ffff00;
+        }
+        
+        .terminal-success {
+            color: #00ff00;
+        }
+        
+        .terminal-error {
+            color: #ff0000;
+        }
+        
+        .terminal-warning {
+            color: #ffaa00;
+        }
+        
+        .scrollable {
+            scrollbar-width: thin;
+            scrollbar-color: var(--accent-primary) transparent;
+        }
+        
+        .scrollable::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .scrollable::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        
+        .scrollable::-webkit-scrollbar-thumb {
+            background: var(--accent-primary);
+            border-radius: 3px;
+        }
+        
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.6s ease forwards;
+        }
+        
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .slide-in-right {
+            transform: translateX(100%);
+            animation: slideInRight 0.4s ease forwards;
+        }
+        
+        @keyframes slideInRight {
+            to {
+                transform: translateX(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Particles -->
+    <div id="particle-bg" class="particle-bg"></div>
+    
+    <!-- Navigation Header -->
+    <nav class="fixed top-0 left-0 right-0 z-50 glass-panel">
+        <div class="px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
+                            <span class="text-white font-bold text-sm">OP</span>
+                        </div>
+                        <h1 class="text-xl font-bold gradient-text">OpsPilot</h1>
+                    </div>
+                    <div class="hidden md:flex items-center space-x-2 text-sm text-gray-400">
+                        <span>AI-Powered DevOps Automation</span>
+                        <div class="status-indicator active"></div>
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <div class="hidden md:flex items-center space-x-2 text-sm">
+                        <span class="text-gray-400">Status:</span>
+                        <span class="text-green-400">Operational</span>
+                    </div>
+                    <button id="toggleChat" class="md:hidden p-2 rounded-lg bg-blue-500/20 text-blue-400 hover:bg-blue-500/30 transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Main Layout -->
+    <div class="flex h-screen pt-20">
+        <!-- Main Workspace -->
+        <div id="mainWorkspace" class="flex-1 flex flex-col transition-all duration-300">
+            <!-- Workspace Tabs -->
+            <div class="flex border-b border-gray-700 bg-gray-900/50">
+                <button class="workspace-tab active px-6 py-3 text-sm font-medium" data-tab="live-view">
+                    <div class="flex items-center space-x-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                        </svg>
+                        <span>Live View</span>
+                    </div>
+                </button>
+                <button class="workspace-tab px-6 py-3 text-sm font-medium" data-tab="metrics">
+                    <div class="flex items-center space-x-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                        </svg>
+                        <span>Metrics</span>
+                    </div>
+                </button>
+                <button class="workspace-tab px-6 py-3 text-sm font-medium" data-tab="cr-manager">
+                    <div class="flex items-center space-x-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        <span>Change Requests</span>
+                    </div>
+                </button>
+            </div>
+            
+            <!-- Tab Content -->
+            <div class="flex-1 overflow-hidden">
+                <!-- Live View Tab -->
+                <div id="live-view" class="tab-content h-full p-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 h-full">
+                        <!-- Browser Agent Visualization -->
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-lg font-semibold">Browser Agent</h3>
+                                <div class="flex items-center space-x-2">
+                                    <div id="browserStatus" class="status-indicator processing"></div>
+                                    <span id="browserStatusText" class="text-sm text-gray-400">Executing</span>
+                                </div>
+                            </div>
+                            
+                            <div class="browser-mockup">
+                                <div class="browser-chrome">
+                                    <div class="flex space-x-2">
+                                        <div class="browser-dot close"></div>
+                                        <div class="browser-dot minimize"></div>
+                                        <div class="browser-dot maximize"></div>
+                                    </div>
+                                    <div class="browser-address font-mono text-xs">
+                                        https://portal.azure.com/#resource/subscriptions/.../Microsoft.Compute/virtualMachines
+                                    </div>
+                                </div>
+                                <div id="browserContent" class="h-64 bg-gray-100 relative overflow-hidden">
+                                    <img src="resources/azure-portal.jpg" alt="Azure Portal" class="w-full h-full object-cover">
+                                    <div id="browserOverlay" class="absolute inset-0 bg-blue-500/20 border-2 border-blue-500 rounded pointer-events-none" style="top: 120px; left: 200px; width: 150px; height: 40px;"></div>
+                                </div>
+                            </div>
+                            
+                            <!-- Execution Steps -->
+                            <div class="space-y-2">
+                                <h4 class="text-sm font-medium text-gray-300">Execution Steps</h4>
+                                <div id="executionSteps" class="space-y-2 max-h-48 overflow-y-auto scrollable">
+                                    <!-- Steps will be populated by JavaScript -->
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Terminal Console -->
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-lg font-semibold">Terminal Console</h3>
+                                <div class="flex items-center space-x-2">
+                                    <button id="copyTerminal" class="p-2 text-gray-400 hover:text-white transition-colors" title="Copy output">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="browser-mockup">
+                                <div class="browser-chrome">
+                                    <div class="flex items-center space-x-2">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3"></path>
+                                        </svg>
+                                        <span class="text-sm">Terminal</span>
+                                    </div>
+                                </div>
+                                <div id="terminalOutput" class="terminal-output h-64 scrollable">
+                                    <div class="terminal-prompt">ops-pilot@devops:~$</div>
+                                    <div class="terminal-command"> az vm show --name prod-web-server-01 --resource-group production-rg</div>
+                                    <div class="terminal-success">✓ VM found: prod-web-server-01</div>
+                                    <div class="terminal-success">  Current size: Standard_D2s_v3</div>
+                                    <div class="terminal-success">  Location: East US</div>
+                                    <div class="terminal-success">  Status: VM running</div>
+                                    <div class="terminal-prompt">ops-pilot@devops:~$</div>
+                                    <div class="terminal-command"> az vm resize --name prod-web-server-01 --resource-group production-rg --size Standard_D4s_v3</div>
+                                    <div class="terminal-warning">⚠ This operation will restart the VM</div>
+                                    <div class="terminal-success">✓ VM resize initiated</div>
+                                    <div class="terminal-success">✓ VM successfully resized to Standard_D4s_v3</div>
+                                    <div class="terminal-prompt">ops-pilot@devops:~$</div>
+                                    <div class="terminal-command"> _</div>
+                                </div>
+                            </div>
+                            
+                            <!-- Quick Actions -->
+                            <div class="space-y-2">
+                                <h4 class="text-sm font-medium text-gray-300">Quick Actions</h4>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <button class="command-suggestion p-2 rounded text-xs text-left">
+                                        <div class="font-medium">Scale VM</div>
+                                        <div class="text-gray-400">Resize instance</div>
+                                    </button>
+                                    <button class="command-suggestion p-2 rounded text-xs text-left">
+                                        <div class="font-medium">Check Logs</div>
+                                        <div class="text-gray-400">Analyze server logs</div>
+                                    </button>
+                                    <button class="command-suggestion p-2 rounded text-xs text-left">
+                                        <div class="font-medium">Deploy App</div>
+                                        <div class="text-gray-400">New deployment</div>
+                                    </button>
+                                    <button class="command-suggestion p-2 rounded text-xs text-left">
+                                        <div class="font-medium">Backup DB</div>
+                                        <div class="text-gray-400">Database backup</div>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Metrics Tab -->
+                <div id="metrics" class="tab-content h-full p-6 hidden">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Success Rate Chart -->
+                        <div class="lg:col-span-2 glass-panel rounded-lg p-6">
+                            <h3 class="text-lg font-semibold mb-4">Success Rate Trends</h3>
+                            <div id="successRateChart" class="h-64"></div>
+                        </div>
+                        
+                        <!-- Key Metrics -->
+                        <div class="space-y-4">
+                            <div class="glass-panel rounded-lg p-4">
+                                <div class="text-sm text-gray-400">Total Operations</div>
+                                <div class="text-2xl font-bold text-blue-400">1,247</div>
+                                <div class="text-xs text-green-400">+12% this week</div>
+                            </div>
+                            <div class="glass-panel rounded-lg p-4">
+                                <div class="text-sm text-gray-400">Success Rate</div>
+                                <div class="text-2xl font-bold text-green-400">98.7%</div>
+                                <div class="text-xs text-green-400">+0.3% this week</div>
+                            </div>
+                            <div class="glass-panel rounded-lg p-4">
+                                <div class="text-sm text-gray-400">Avg Execution Time</div>
+                                <div class="text-2xl font-bold text-yellow-400">2.4m</div>
+                                <div class="text-xs text-red-400">+0.2m this week</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Execution Time Chart -->
+                        <div class="lg:col-span-3 glass-panel rounded-lg p-6">
+                            <h3 class="text-lg font-semibold mb-4">Execution Time Distribution</h3>
+                            <div id="executionTimeChart" class="h-48"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Change Requests Tab -->
+                <div id="cr-manager" class="tab-content h-full p-6 hidden">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- CR Form -->
+                        <div class="glass-panel rounded-lg p-6">
+                            <h3 class="text-lg font-semibold mb-4">Create Change Request</h3>
+                            <form id="crForm" class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-300 mb-2">Summary</label>
+                                    <input type="text" id="crSummary" class="w-full bg-gray-800 border border-gray-600 rounded-lg px-3 py-2 text-white focus:border-blue-500 focus:outline-none" placeholder="Brief description of the change">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-300 mb-2">Risk Level</label>
+                                    <select id="crRisk" class="w-full bg-gray-800 border border-gray-600 rounded-lg px-3 py-2 text-white focus:border-blue-500 focus:outline-none">
+                                        <option value="Low">Low</option>
+                                        <option value="Medium" selected>Medium</option>
+                                        <option value="High">High</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-300 mb-2">Implementation Plan</label>
+                                    <textarea id="crImplementation" rows="4" class="w-full bg-gray-800 border border-gray-600 rounded-lg px-3 py-2 text-white focus:border-blue-500 focus:outline-none resize-none" placeholder="Step-by-step implementation plan"></textarea>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-300 mb-2">Rollback Plan</label>
+                                    <textarea id="crRollback" rows="3" class="w-full bg-gray-800 border border-gray-600 rounded-lg px-3 py-2 text-white focus:border-blue-500 focus:outline-none resize-none" placeholder="Rollback procedures"></textarea>
+                                </div>
+                                <div class="flex space-x-3">
+                                    <button type="submit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg transition-colors">
+                                        Create CR
+                                    </button>
+                                    <button type="button" id="autoFillCR" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white font-medium rounded-lg transition-colors">
+                                        Auto-fill
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                        
+                        <!-- CR History -->
+                        <div class="glass-panel rounded-lg p-6">
+                            <h3 class="text-lg font-semibold mb-4">Recent Change Requests</h3>
+                            <div id="crHistory" class="space-y-3 max-h-96 overflow-y-auto scrollable">
+                                <!-- CR history items will be populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Chat Panel -->
+        <div id="chatPanel" class="chat-panel w-96 flex flex-col slide-in-right">
+            <!-- Chat Header -->
+            <div class="p-4 border-b border-gray-700">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
+                            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold">OpsPilot Assistant</h3>
+                            <p class="text-xs text-gray-400">AI DevOps Automation</p>
+                        </div>
+                    </div>
+                    <button id="closeChat" class="md:hidden p-1 text-gray-400 hover:text-white">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Chat Messages -->
+            <div id="chatMessages" class="flex-1 p-4 space-y-4 overflow-y-auto scrollable">
+                <!-- Welcome message -->
+                <div class="fade-in">
+                    <div class="flex items-start space-x-3">
+                        <div class="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center flex-shrink-0">
+                            <span class="text-white text-xs font-bold">AI</span>
+                        </div>
+                        <div class="flex-1">
+                            <div class="bg-gray-800 rounded-lg p-3">
+                                <p class="text-sm">Hello! I'm OpsPilot, your AI-powered DevOps automation assistant. I can help you with:</p>
+                                <ul class="text-sm text-gray-300 mt-2 space-y-1">
+                                    <li>• Scaling virtual machines</li>
+                                    <li>• Managing Kubernetes clusters</li>
+                                    <li>• Deploying applications</li>
+                                    <li>• Analyzing logs and metrics</li>
+                                    <li>• Creating change requests</li>
+                                </ul>
+                                <p class="text-sm mt-2">What would you like to do today?</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Example conversation will be populated by JavaScript -->
+            </div>
+            
+            <!-- Chat Input -->
+            <div class="p-4 border-t border-gray-700">
+                <div class="flex space-x-2">
+                    <input 
+                        id="chatInput" 
+                        type="text" 
+                        placeholder="Type your command... (e.g., 'Scale prod-web-server-01 to D4s_v3')"
+                        class="flex-1 bg-gray-800 border border-gray-600 rounded-lg px-3 py-2 text-white text-sm focus:border-blue-500 focus:outline-none"
+                    >
+                    <button id="sendMessage" class="p-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                        </svg>
+                    </button>
+                </div>
+                
+                <!-- Quick Commands -->
+                <div class="mt-3">
+                    <div class="text-xs text-gray-400 mb-2">Quick commands:</div>
+                    <div class="flex flex-wrap gap-1">
+                        <button class="quick-command px-2 py-1 bg-gray-700 hover:bg-gray-600 text-xs rounded transition-colors" data-command="Scale prod-web-server-01 to D4s_v3">
+                            Scale VM
+                        </button>
+                        <button class="quick-command px-2 py-1 bg-gray-700 hover:bg-gray-600 text-xs rounded transition-colors" data-command="Check logs for prod-api-server-01">
+                            Check Logs
+                        </button>
+                        <button class="quick-command px-2 py-1 bg-gray-700 hover:bg-gray-600 text-xs rounded transition-colors" data-command="Upgrade AKS cluster to 1.27">
+                            Upgrade AKS
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="fixed bottom-4 right-4 z-50 space-y-2"></div>
+    
+    <!-- Scripts -->
+    <script src="js/main.js"></script>
+    <script src="js/chat.js"></script>
+    <script src="js/browser-agent.js"></script>
+    <script src="js/terminal.js"></script>
+    <script src="js/cr-manager.js"></script>
+    <script src="js/metrics.js"></script>
+    
+    <script>
+        // Initialize application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+            initializeParticles();
+            loadExecutionSteps();
+            initializeMetrics();
+            initializeCRManager();
+        });
+        
+        function initializeApp() {
+            // Tab switching
+            const tabs = document.querySelectorAll('.workspace-tab');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const targetTab = tab.dataset.tab;
+                    
+                    // Update active tab
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    
+                    // Show target content
+                    tabContents.forEach(content => {
+                        if (content.id === targetTab) {
+                            content.classList.remove('hidden');
+                        } else {
+                            content.classList.add('hidden');
+                        }
+                    });
+                });
+            });
+            
+            // Chat panel toggle for mobile
+            const toggleChat = document.getElementById('toggleChat');
+            const chatPanel = document.getElementById('chatPanel');
+            const closeChat = document.getElementById('closeChat');
+            const mainWorkspace = document.getElementById('mainWorkspace');
+            
+            if (toggleChat && closeChat) {
+                toggleChat.addEventListener('click', () => {
+                    chatPanel.classList.toggle('hidden');
+                    if (!chatPanel.classList.contains('hidden')) {
+                        mainWorkspace.style.marginRight = '0';
+                    }
+                });
+                
+                closeChat.addEventListener('click', () => {
+                    chatPanel.classList.add('hidden');
+                    mainWorkspace.style.marginRight = '0';
+                });
+            }
+        }
+        
+        function initializeParticles() {
+            // Simple particle background using CSS animations
+            const particleContainer = document.getElementById('particle-bg');
+            
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.style.cssText = `
+                    position: absolute;
+                    width: 2px;
+                    height: 2px;
+                    background: #3b82f6;
+                    border-radius: 50%;
+                    left: ${Math.random() * 100}%;
+                    top: ${Math.random() * 100}%;
+                    animation: float ${3 + Math.random() * 4}s infinite linear;
+                    opacity: ${0.1 + Math.random() * 0.3};
+                `;
+                particleContainer.appendChild(particle);
+            }
+            
+            // Add CSS animation for particles
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes float {
+                    0% { transform: translateY(100vh) rotate(0deg); }
+                    100% { transform: translateY(-100px) rotate(360deg); }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+        
+        function loadExecutionSteps() {
+            const steps = [
+                {
+                    id: 'step-001',
+                    title: 'Parse natural language command',
+                    status: 'completed',
+                    duration: '1s',
+                    details: 'Identified intent: VM scaling operation'
+                },
+                {
+                    id: 'step-002',
+                    title: 'Validate Azure resources',
+                    status: 'completed',
+                    duration: '2s',
+                    details: 'Found VM prod-web-server-01 in production-rg'
+                },
+                {
+                    id: 'step-003',
+                    title: 'Create change request',
+                    status: 'completed',
+                    duration: '3s',
+                    details: 'CR-2025-1202-001 created with medium risk'
+                },
+                {
+                    id: 'step-004',
+                    title: 'Execute VM scaling',
+                    status: 'in-progress',
+                    duration: '45s',
+                    details: 'Resizing from D2s_v3 to D4s_v3...'
+                },
+                {
+                    id: 'step-005',
+                    title: 'Verify operation',
+                    status: 'pending',
+                    duration: '5s',
+                    details: 'Validate VM status and performance'
+                }
+            ];
+            
+            const container = document.getElementById('executionSteps');
+            container.innerHTML = '';
+            
+            steps.forEach(step => {
+                const stepElement = document.createElement('div');
+                stepElement.className = `execution-step ${step.status} p-3 rounded-lg`;
+                stepElement.innerHTML = `
+                    <div class="flex items-start justify-between">
+                        <div class="flex-1">
+                            <div class="flex items-center space-x-2 mb-1">
+                                <div class="w-2 h-2 rounded-full ${
+                                    step.status === 'completed' ? 'bg-green-400' :
+                                    step.status === 'in-progress' ? 'bg-yellow-400' : 'bg-gray-400'
+                                }"></div>
+                                <h5 class="font-medium text-sm">${step.title}</h5>
+                            </div>
+                            <p class="text-xs text-gray-400 mb-1">${step.details}</p>
+                        </div>
+                        <div class="text-xs text-gray-500">${step.duration}</div>
+                    </div>
+                `;
+                container.appendChild(stepElement);
+            });
+        }
+        
+        // Toast notification system
+        function showToast(message, type = 'info', duration = 5000) {
+            const toast = document.createElement('div');
+            toast.className = `toast p-4 rounded-lg shadow-lg max-w-sm ${
+                type === 'success' ? 'bg-green-600' :
+                type === 'warning' ? 'bg-yellow-600' :
+                type === 'error' ? 'bg-red-600' : 'bg-blue-600'
+            } text-white`;
+            
+            toast.innerHTML = `
+                <div class="flex items-center justify-between">
+                    <span>${message}</span>
+                    <button class="ml-4 text-white hover:text-gray-200" onclick="this.parentElement.parentElement.remove()">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+            `;
+            
+            document.getElementById('toastContainer').appendChild(toast);
+            
+            setTimeout(() => {
+                if (toast.parentElement) {
+                    toast.remove();
+                }
+            }, duration);
+        }
+        
+        // Global keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && e.target.id === 'chatInput') {
+                e.preventDefault();
+                document.getElementById('sendMessage').click();
+            }
+            
+            if (e.key === 'Escape') {
+                // Close any open modals or panels
+                const chatPanel = document.getElementById('chatPanel');
+                if (!chatPanel.classList.contains('hidden')) {
+                    chatPanel.classList.add('hidden');
+                }
+            }
+        });
+    </script>
+</body>
+</html>

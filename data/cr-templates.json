@@ -1,0 +1,141 @@
+{
+  "templates": [
+    {
+      "id": "vm-scale",
+      "name": "Virtual Machine Scaling",
+      "category": "Compute",
+      "description": "Template for resizing virtual machine instances",
+      "fields": {
+        "summary": "Scale VM {vmName} from {currentSize} to {targetSize}",
+        "description": "Virtual machine scaling operation to adjust compute resources based on performance requirements.",
+        "riskLevel": "Medium",
+        "impact": "Service interruption during scaling operation",
+        "implementationPlan": "1. Create VM snapshot for rollback\n2. Schedule maintenance window\n3. Stop VM gracefully\n4. Resize VM to target size\n5. Start VM and verify services\n6. Update monitoring configurations",
+        "rollbackPlan": "1. Stop VM if running\n2. Restore from pre-scaling snapshot\n3. Start VM with original configuration\n4. Verify service restoration\n5. Notify stakeholders of rollback",
+        "testPlan": "1. Verify VM starts successfully\n2. Check application responsiveness\n3. Validate monitoring metrics\n4. Confirm backup completion",
+        "approvers": ["platform-lead", "operations-manager"],
+        "requiredApprovals": 2,
+        "implementationTime": "30 minutes",
+        "maintenanceWindow": "Required"
+      }
+    },
+    {
+      "id": "aks-upgrade",
+      "name": "AKS Cluster Upgrade",
+      "category": "Kubernetes",
+      "description": "Template for Kubernetes cluster version upgrades",
+      "fields": {
+        "summary": "Upgrade AKS cluster {clusterName} from {currentVersion} to {targetVersion}",
+        "description": "Kubernetes cluster upgrade to leverage new features, security patches, and performance improvements.",
+        "riskLevel": "High",
+        "impact": "Potential service disruption during rolling upgrade",
+        "implementationPlan": "1. Validate upgrade path compatibility\n2. Create cluster backup\n3. Schedule maintenance window\n4. Perform rolling node upgrade\n5. Update cluster addons\n6. Verify cluster health\n7. Update monitoring and alerting",
+        "rollbackPlan": "1. Stop upgrade process if possible\n2. Restore from cluster backup\n3. Verify node functionality\n4. Update DNS and load balancer settings\n5. Notify stakeholders",
+        "testPlan": "1. Verify all nodes are Ready\n2. Test application deployments\n3. Validate ingress functionality\n4. Check monitoring and logging",
+        "approvers": ["platform-lead", "operations-manager", "security-team"],
+        "requiredApprovals": 3,
+        "implementationTime": "2-4 hours",
+        "maintenanceWindow": "Required"
+      }
+    },
+    {
+      "id": "app-deployment",
+      "name": "Application Deployment",
+      "category": "Deployment",
+      "description": "Template for deploying new application versions",
+      "fields": {
+        "summary": "Deploy {appName} version {version} to {environment}",
+        "description": "Application deployment with blue-green or rolling update strategy based on environment requirements.",
+        "riskLevel": "Medium",
+        "impact": "Service availability during deployment",
+        "implementationPlan": "1. Build and test application artifacts\n2. Create deployment plan\n3. Update configuration management\n4. Execute deployment strategy\n5. Verify application health\n6. Update monitoring and alerting\n7. Notify stakeholders",
+        "rollbackPlan": "1. Activate previous version\n2. Update load balancer configuration\n3. Verify service restoration\n4. Clean up failed deployment\n5. Conduct post-mortem analysis",
+        "testPlan": "1. Smoke tests on deployed application\n2. Integration testing\n3. Performance validation\n4. User acceptance testing",
+        "approvers": ["development-lead", "operations-lead"],
+        "requiredApprovals": 2,
+        "implementationTime": "1-2 hours",
+        "maintenanceWindow": "Optional"
+      }
+    },
+    {
+      "id": "database-backup",
+      "name": "Database Backup",
+      "category": "Data",
+      "description": "Template for database backup and recovery operations",
+      "fields": {
+        "summary": "Create backup of {databaseName} database",
+        "description": "Database backup operation for disaster recovery and data protection compliance.",
+        "riskLevel": "Low",
+        "impact": "Minimal performance impact during backup",
+        "implementationPlan": "1. Verify backup storage availability\n2. Check database consistency\n3. Execute backup command\n4. Verify backup integrity\n5. Update backup catalog\n6. Test restore procedure",
+        "rollbackPlan": "1. Identify backup failure cause\n2. Retry backup operation\n3. Escalate to database administrator\n4. Document failure for analysis",
+        "testPlan": "1. Verify backup file size and checksum\n2. Test restore to staging environment\n3. Validate data integrity\n4. Check backup retention policy",
+        "approvers": ["database-admin", "operations-lead"],
+        "requiredApprovals": 1,
+        "implementationTime": "15-60 minutes",
+        "maintenanceWindow": "Not required"
+      }
+    },
+    {
+      "id": "security-patch",
+      "name": "Security Patch Deployment",
+      "category": "Security",
+      "description": "Template for deploying critical security patches",
+      "fields": {
+        "summary": "Apply security patches to {systemName}",
+        "description": "Critical security patch deployment to address vulnerabilities and maintain compliance.",
+        "riskLevel": "High",
+        "impact": "Service restart required, potential compatibility issues",
+        "implementationPlan": "1. Review patch release notes\n2. Test in staging environment\n3. Create system backup\n4. Schedule emergency maintenance\n5. Apply security patches\n6. Verify system functionality\n7. Update security scanning",
+        "rollbackPlan": "1. Immediately restore from backup\n2. Document patch failure\n3. Coordinate with security team\n4. Plan alternative mitigation",
+        "testPlan": "1. Verify patch installation\n2. Test system functionality\n3. Run security scans\n4. Check application compatibility",
+        "approvers": ["security-team", "operations-manager", "platform-lead"],
+        "requiredApprovals": 3,
+        "implementationTime": "1-3 hours",
+        "maintenanceWindow": "Emergency"
+      }
+    }
+  ],
+  "approvalWorkflows": {
+    "lowRisk": {
+      "requiredApprovals": 1,
+      "approvers": ["operations-lead"],
+      "autoApprove": false,
+      "sla": "4 hours"
+    },
+    "mediumRisk": {
+      "requiredApprovals": 2,
+      "approvers": ["platform-lead", "operations-manager"],
+      "autoApprove": false,
+      "sla": "8 hours"
+    },
+    "highRisk": {
+      "requiredApprovals": 3,
+      "approvers": ["platform-lead", "operations-manager", "security-team"],
+      "autoApprove": false,
+      "sla": "24 hours"
+    }
+  },
+  "riskFactors": {
+    "productionEnvironment": {
+      "weight": 2,
+      "description": "Production environment impact"
+    },
+    "serviceDisruption": {
+      "weight": 3,
+      "description": "Potential service interruption"
+    },
+    "dataLoss": {
+      "weight": 5,
+      "description": "Risk of data loss or corruption"
+    },
+    "securityImpact": {
+      "weight": 4,
+      "description": "Security implications"
+    },
+    "rollbackComplexity": {
+      "weight": 2,
+      "description": "Complexity of rollback procedure"
+    }
+  }
+}
